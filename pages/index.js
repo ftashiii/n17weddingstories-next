@@ -1,101 +1,97 @@
-// pages/index.js
 import Head from "next/head";
-import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Reveal from "../components/Reveal";
+import { content as c } from "../lib/content";
 
+const icons = {
+  WhatsApp: <path d="M3 21l1.6-4.6A9 9 0 1 1 8 19.6L3 21z" />,
+  Instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".6" /></>,
+  Facebook: <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" />,
+};
 
 export default function Home() {
-  const [openContact, setOpenContact] = useState(false);
-
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => (n + 1) % c.hero.photos.length), 6000);
+    return () => clearInterval(t);
+  }, []);
   return (
     <>
       <Head>
-        <title>N17 Wedding Stories – Premium</title>
-        <meta name="description" content="Cinematic wedding photography & videography" />
+        <title>N17 Wedding Stories</title>
+        <meta name="description" content="Wedding photography and films" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-
-        {/* Google Fonts */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="true" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap"
-          rel="stylesheet"
-        />
+        <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Playfair+Display:ital,wght@0,500;1,400&family=Raleway:wght@400;500&display=swap" rel="stylesheet" />
       </Head>
+      <header className="nav"><b>N17</b><span>Wedding Stories</span><a href="#enquiry">Enquire</a></header>
 
-      {/* HEADER */}
-      <header className="header">
-        <div className="headerInner">
-          <div className="brand">N17 Wedding Stories</div>
+      <section className="hero">
+        {c.hero.photos.map((s, k) => <img key={k} src={s} alt="" className={"slide" + (k === i ? " on" : "")} />)}
+        <div className="shade" />
+        <div className="heroText"><h1>{c.hero.title}</h1><a href="#stories">{c.hero.cta}</a></div>
+      </section>
 
-          <nav className="topNav">
-            <a href="#services">Services</a>
-            <a href="#gallery">Gallery</a>
-            <a href="#about">About</a>
-            <button className="cta" onClick={() => setOpenContact(true)}>Contact</button>
-          </nav>
+      <section id="stories" className="sec">
+        <Reveal><h2>{c.galleryTitle}</h2></Reveal>
+        <div className="gallery">
+          {c.stories.map((s, k) => <p key={k} className="bgText" style={{ gridColumn: s.col, gridRow: s.row }}>{s.text}</p>)}
+          {c.gallery.map((g, k) => (
+            <Reveal key={k} delay={k * 90} style={{ gridColumn: g.col, gridRow: g.row }}>
+              <figure className={"frame " + g.frame} style={{ "--r": g.rot + "deg" }}>
+                <img src={g.src} alt={g.caption} /><figcaption>{g.caption}</figcaption>
+              </figure>
+            </Reveal>
+          ))}
         </div>
-      </header>
+      </section>
 
-      {/* HERO SECTION */}
-      <main>
-        <section className="hero">
-          <div className="heroOverlay"></div>
-          <div className="heroContent">
-            <h1>Capturing Beautiful Moments – Forever</h1>
-            <p className="lead">
-              Cinematic wedding films and elegant photography – timeless storytelling for your big day.
-            </p>
+      <section className="sec linen">
+        <Reveal>
+          <div className="vbox">
+            {c.video ? <iframe src={c.video} title="Wedding film" allowFullScreen /> : <span>Your film will play here</span>}
           </div>
+        </Reveal>
+      </section>
+
+      <Reveal>
+        <section className="strip">
+          <blockquote>“{c.quoteLeft}”</blockquote>
+          <div className="sym">{c.symbol}</div>
+          <blockquote className="r">“{c.quoteRight}”</blockquote>
         </section>
+      </Reveal>
 
-        {/* SERVICES */}
-        <section id="services" className="servicesSection">
-          <h2>Our Services</h2>
-          <ul className="servicesList">
-            <li>Wedding Photography</li>
-            <li>Cinematic Videography</li>
-            <li>Pre-Wedding Shoots</li>
-            <li>Drone Coverage</li>
-          </ul>
-        </section>
+      <section className="sec">
+        <Reveal><h2>Short wedding reels</h2></Reveal>
+        <div className="reels">
+          {c.reels.map((r, k) => (
+            <Reveal key={k} delay={k * 100}>
+              <a className="reel" href={r.link} target="_blank" rel="noopener noreferrer" aria-label={"Watch " + r.title + " on Instagram"}>
+                {r.clip ? <video src={r.clip} poster={r.thumb} autoPlay muted loop playsInline /> : <img src={r.thumb} alt={r.title} />}
+                <span className="play">▶</span>
+              </a>
+            </Reveal>
+          ))}
+        </div>
+      </section>
 
-        {/* GALLERY */}
-        <section id="gallery" className="gallerySection">
-          <h2>Gallery</h2>
-          <div className="galleryGrid">
-            <Image src="/images/sample1.jpg" alt="Gallery 1" width={400} height={300} />
-            <Image src="/images/sample2.jpg" alt="Gallery 2" width={400} height={300} />
-            <Image src="/images/sample3.jpg" alt="Gallery 3" width={400} height={300} />
-          </div>
-        </section>
-
-        {/* ABOUT */}
-        <section id="about" className="aboutSection">
-          <h2>About Us</h2>
-          <p>
-            We are a passionate team offering cinematic wedding storytelling with creativity and elegance.
-          </p>
-        </section>
-      </main>
-
-      {/* CHAT BUBBLE */}
-      <div className="chatBubble" onClick={() => setOpenContact(true)}>
-        💬
-      </div>
-
-      {/* CONTACT MODAL */}
-      {openContact && (
-        <div className="modalBackdrop" onClick={() => setOpenContact(false)}>
-          <div className="modalCard" onClick={(e) => e.stopPropagation()}>
-            <h3>Contact Us</h3>
-            <input className="modalInput" placeholder="Your Name" />
-            <input className="modalInput" placeholder="Your Email" />
-            <textarea className="modalInput" placeholder="Message"></textarea>
-            <button className="modalButton">Send</button>
+      <footer id="enquiry" className="foot">
+        <Reveal>
+          <blockquote>“{c.footerQuote}”</blockquote>
+          <div className="contact"><a href={"mailto:" + c.email}>{c.email}</a><a href={"tel:" + c.phone.replace(/\s/g, "")}>{c.phone}</a></div>
+        </Reveal>
+        <div className="bar">
+          <span>© {new Date().getFullYear()} N17 Wedding Stories</span>
+          <div className="soc">
+            <span>{c.findUs}</span>
+            {c.social.map((s) => (
+              <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}>
+                <svg viewBox="0 0 24 24">{icons[s.name]}</svg>
+              </a>
+            ))}
           </div>
         </div>
-      )}
+      </footer>
     </>
   );
 }
