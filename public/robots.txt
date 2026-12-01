@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://n17weddingstories-next-75zb.vercel.app/sitemap.xml

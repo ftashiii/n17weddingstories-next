@@ -1,7 +1,8 @@
-import Head from "next/head";
+import Seo from "../components/Seo";
+import Nav from "../components/Nav";
 import { useEffect, useState } from "react";
 import Reveal from "../components/Reveal";
-import { content as c } from "../lib/content";
+import { content as c, site } from "../lib/content";
 
 const icons = {
   WhatsApp: <path d="M3 21l1.6-4.6A9 9 0 1 1 8 19.6L3 21z" />,
@@ -17,13 +18,8 @@ export default function Home() {
   }, []);
   return (
     <>
-      <Head>
-        <title>N17 Wedding Stories</title>
-        <meta name="description" content="Wedding photography and films" />
-        <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Playfair+Display:ital,wght@0,500;1,400&family=Raleway:wght@400;500&display=swap" rel="stylesheet" />
-      </Head>
-      <header className="nav"><b>N17</b><span>Wedding Stories</span><a href="#enquiry">Enquire</a></header>
+      <Seo title="N17 Wedding Stories | Cinematic Wedding Photography" description="N17 Wedding Stories captures weddings through cinematic photography and heartfelt storytelling, preserving genuine emotions and timeless memories." path="/" ld={{"@context":"https://schema.org","@type":"Photographer","name":"N17 Wedding Stories","url":site.url,"email":c.email,"telephone":c.phone,"sameAs":c.social.filter(x=>x.name!=="WhatsApp").map(x=>x.href)}} />
+      <Nav />
 
       <section className="hero">
         {c.hero.photos.map((s, k) => <img key={k} src={s} alt="" className={"slide" + (k === i ? " on" : "")} />)}
@@ -38,7 +34,7 @@ export default function Home() {
           {c.gallery.map((g, k) => (
             <Reveal key={k} delay={k * 90} style={{ gridColumn: g.col, gridRow: g.row }}>
               <figure className={"frame " + g.frame} style={{ "--r": g.rot + "deg" }}>
-                <img src={g.src} alt={g.caption} /><figcaption>{g.caption}</figcaption>
+                <img loading="lazy" decoding="async" src={g.src} alt={g.caption} /><figcaption>{g.caption}</figcaption>
               </figure>
             </Reveal>
           ))}
@@ -67,7 +63,7 @@ export default function Home() {
           {c.reels.map((r, k) => (
             <Reveal key={k} delay={k * 100}>
               <a className="reel" href={r.link} target="_blank" rel="noopener noreferrer" aria-label={"Watch " + r.title + " on Instagram"}>
-                {r.clip ? <video src={r.clip} poster={r.thumb} autoPlay muted loop playsInline /> : <img src={r.thumb} alt={r.title} />}
+                {r.clip ? <video src={r.clip} poster={r.thumb} autoPlay muted loop playsInline /> : <img loading="lazy" src={r.thumb} alt={r.title} />}
                 <span className="play">▶</span>
               </a>
             </Reveal>
