@@ -22,7 +22,12 @@ export default function Home() {
       <Nav />
 
       <section className="hero">
-        {c.hero.photos.map((s, k) => <img key={k} src={s} alt="" className={"slide" + (k === i ? " on" : "")} />)}
+        {c.hero.photos.map((s, k) => (
+          <picture key={k}>
+            {c.hero.mobile[k] && <source media="(max-width:800px)" srcSet={c.hero.mobile[k]} />}
+            <img src={s} alt="Kerala wedding" className={"slide" + (k === i ? " on" : "")} style={{ "--pd": c.hero.focus[k][0], "--pm": c.hero.focus[k][1] }} />
+          </picture>
+        ))}
         <div className="shade" />
         <div className="heroText"><h1>{c.hero.title}</h1><a href="#stories">{c.hero.cta}</a></div>
       </section>

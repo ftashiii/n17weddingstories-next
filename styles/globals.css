@@ -98,3 +98,9 @@ body{overflow-x:hidden}
 .aboutGrid,.beat{grid-template-columns:1fr;gap:32px}
 .beat.flip .frame{order:0}
 }
+.slide{object-position:var(--pd,50% 50%)}
+@media(max-width:800px){
+.slide{object-position:var(--pm,var(--pd,50% 50%))}
+.hero{height:100vh;height:100svh}
+.shade{background:linear-gradient(to top,rgba(20,14,6,.82),rgba(20,14,6,.08) 58%)}
+}
