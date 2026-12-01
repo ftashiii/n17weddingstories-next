@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-export default function Reveal({ children, delay = 0, style }) {
+export default function Reveal({ children, delay = 0, style, className = "" }) {
   const ref = useRef(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); o.disconnect(); } }, { threshold: 0.15 });
+    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); o.disconnect(); } }, { threshold: 0.12 });
     o.observe(ref.current);
     return () => o.disconnect();
   }, []);
-  return <div ref={ref} className={"reveal" + (on ? " in" : "")} style={{ ...style, transitionDelay: delay + "ms" }}>{children}</div>;
+  return <div ref={ref} className={"reveal " + className + (on ? " in" : "")} style={{ ...style, transitionDelay: delay + "ms" }}>{children}</div>;
 }

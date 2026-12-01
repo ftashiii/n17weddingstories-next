@@ -1,98 +1,219 @@
+import { useEffect, useState } from "react";
 import Seo from "../components/Seo";
 import Nav from "../components/Nav";
-import { useEffect, useState } from "react";
 import Reveal from "../components/Reveal";
 import { content as c, site } from "../lib/content";
 
+const L = "font-label text-label-sm uppercase tracking-widest";
+const W = "max-w-7xl mx-auto px-gutter-lg md:px-page-margin";
+const M = "font-mono text-mono-sm tabular-nums";
 const icons = {
   WhatsApp: <path d="M3 21l1.6-4.6A9 9 0 1 1 8 19.6L3 21z" />,
   Instagram: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r=".6" /></>,
   Facebook: <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" />,
 };
+const Leaf = () => (
+  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true" className="text-primary">
+    <path d="M32 52C32 38 32 24 32 14" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+    <path d="M32 34C22 34 15 26 16 16C26 16 32 23 32 34Z" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
+    <path d="M32 28C41 28 48 21 47 12C38 12 32 19 32 28Z" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
+    <path d="M32 42C25 42 20 38 20 32" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+    <circle cx="32" cy="11" r="1.5" stroke="currentColor" strokeWidth="1" />
+  </svg>
+);
+const Field = ({ label, ph, icon, type = "text", area }) => (
+  <label className={"flex flex-col gap-gutter-sm" + (area ? " sm:col-span-2" : "")}>
+    <span className={L + " text-on-surface"}>{label}</span>
+    <span className="flex items-start gap-gutter-md border border-outline-variant bg-surface-container-lowest px-gutter-md focus-within:border-kasavu-gold transition-colors duration-state-change">
+      {icon && <span className="material-symbols-outlined text-title-md text-primary py-gutter-md">{icon}</span>}
+      {area ? <textarea rows={5} placeholder={ph} className="w-full bg-transparent py-gutter-md font-body text-body-md outline-none resize-y" />
+        : <input type={type} placeholder={ph} className="w-full bg-transparent py-gutter-md font-body text-body-md outline-none" />}
+    </span>
+  </label>
+);
 
 export default function Home() {
   const [i, setI] = useState(0);
+  const [sent, setSent] = useState(false);
+  const h = c.home;
   useEffect(() => {
     const t = setInterval(() => setI((n) => (n + 1) % c.hero.photos.length), 6000);
     return () => clearInterval(t);
   }, []);
   return (
-    <>
-      <Seo title="N17 Wedding Stories | Cinematic Wedding Photography" description="N17 Wedding Stories captures weddings through cinematic photography and heartfelt storytelling, preserving genuine emotions and timeless memories." path="/" ld={{"@context":"https://schema.org","@type":"Photographer","name":"N17 Wedding Stories","url":site.url,"email":c.email,"telephone":c.phone,"sameAs":c.social.filter(x=>x.name!=="WhatsApp").map(x=>x.href)}} />
+    <div className="bg-surface text-on-surface font-body antialiased selection:bg-kasavu-mist selection:text-on-surface">
+      <Seo title="N17 Wedding Stories | Cinematic Wedding Photography" description="N17 Wedding Stories captures weddings through cinematic photography and heartfelt storytelling, preserving genuine emotions and timeless memories." path="/"
+        ld={{ "@context": "https://schema.org", "@type": "Photographer", name: "N17 Wedding Stories", url: site.url, email: c.email, telephone: c.phone, sameAs: c.social.filter((x) => x.name !== "WhatsApp").map((x) => x.href) }} />
       <Nav />
-
-      <section className="hero">
-        {c.hero.photos.map((s, k) => (
-          <picture key={k}>
-            {c.hero.mobile[k] && <source media="(max-width:800px)" srcSet={c.hero.mobile[k]} />}
-            <img src={s} alt="Kerala wedding" className={"slide" + (k === i ? " on" : "")} style={{ "--pd": c.hero.focus[k][0], "--pm": c.hero.focus[k][1] }} />
-          </picture>
-        ))}
-        <div className="shade" />
-        <div className="heroText"><h1>{c.hero.title}</h1><a href="#stories">{c.hero.cta}</a></div>
-      </section>
-
-      <section id="stories" className="sec">
-        <Reveal><h2>{c.galleryTitle}</h2></Reveal>
-        <div className="gallery">
-          {c.stories.map((s, k) => <p key={k} className="bgText" style={{ gridColumn: s.col, gridRow: s.row }}>{s.text}</p>)}
-          {c.gallery.map((g, k) => (
-            <Reveal key={k} delay={k * 90} style={{ gridColumn: g.col, gridRow: g.row }}>
-              <figure className={"frame " + g.frame} style={{ "--r": g.rot + "deg" }}>
-                <img loading="lazy" decoding="async" src={g.src} alt={g.caption} /><figcaption>{g.caption}</figcaption>
-              </figure>
-            </Reveal>
+      <main>
+        <section id="hero" className="relative min-h-screen flex items-end overflow-hidden bg-surface">
+          {c.hero.photos.map((s, k) => (
+            <picture key={k}>
+              {c.hero.mobile[k] && <source media="(max-width:800px)" srcSet={c.hero.mobile[k]} />}
+              <img src={s} alt="Kerala bride and groom in traditional wedding attire" className={"slide" + (k === i ? " on" : "")} style={{ "--pd": c.hero.focus[k][0], "--pm": c.hero.focus[k][1] }} />
+            </picture>
           ))}
-        </div>
-      </section>
-
-      <section className="sec linen">
-        <Reveal>
-          <div className="vbox">
-            {c.video ? <iframe src={c.video} title="Wedding film" allowFullScreen /> : <span>Your film will play here</span>}
+          <div className="absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-surface via-surface/85 to-transparent pointer-events-none" />
+          <div className={"relative z-10 w-full pb-gutter-xl pt-section-lg " + W}>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-xl border-b border-kasavu-pale pb-gutter-xl animate-hero-in">
+              <div className="flex flex-col gap-gutter-sm max-w-2xl">
+                <div className="flex items-center gap-gutter-md"><span className="h-px w-8 bg-kasavu-gold inline-block" /><span className={M + " uppercase tracking-widest text-primary"}>FRAME 01 · KOCHI &amp; BEYOND</span></div>
+                <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">{c.hero.title}</h1>
+              </div>
+              <a href="#stories" className={"inline-flex items-center gap-gutter-sm " + L + " text-primary border-b border-kasavu-gold pb-gutter-xs hover:text-primary-container transition-colors duration-state-change shrink-0 self-start md:self-auto"}>
+                <span>{c.hero.cta}</span><span className="material-symbols-outlined text-title-md">arrow_downward</span>
+              </a>
+            </div>
           </div>
-        </Reveal>
-      </section>
-
-      <Reveal>
-        <section className="strip">
-          <blockquote>“{c.quoteLeft}”</blockquote>
-          <div className="sym">{c.symbol}</div>
-          <blockquote className="r">“{c.quoteRight}”</blockquote>
         </section>
-      </Reveal>
 
-      <section className="sec">
-        <Reveal><h2>Short wedding reels</h2></Reveal>
-        <div className="reels">
-          {c.reels.map((r, k) => (
-            <Reveal key={k} delay={k * 100}>
-              <a className="reel" href={r.link} target="_blank" rel="noopener noreferrer" aria-label={"Watch " + r.title + " on Instagram"}>
-                {r.clip ? <video src={r.clip} poster={r.thumb} autoPlay muted loop playsInline /> : <img loading="lazy" src={r.thumb} alt={r.title} />}
-                <span className="play">▶</span>
+        <section id="stories" className="py-section md:py-section-lg bg-surface">
+          <div className={W}>
+            <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-section-sm">
+              <div className="flex flex-col gap-gutter-sm max-w-xl">
+                <span className={L + " text-primary"}>01 · Wedding Stories</span>
+                <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">Heirloom Celebrations</h2>
+              </div>
+              <p className="font-body text-body-md text-on-surface-variant max-w-sm text-pretty">Unhurried stories told through natural light, architectural stillness, and quiet human connection.</p>
+            </Reveal>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-start">
+              {h.stories.map((s) => (
+                <Reveal key={s.name} className={s.span + " " + s.mt + " group flex flex-col gap-gutter-md"}>
+                  <div className={"overflow-hidden rounded-xs border border-outline-variant p-gutter-sm bg-surface-container-lowest " + s.ratio}>
+                    <img loading="lazy" src={s.src} alt={s.name + ", " + s.loc} className="w-full h-full object-cover rounded-xs group-hover:scale-105 transition-transform duration-image-zoom ease-image-zoom" />
+                  </div>
+                  <div className="flex items-baseline justify-between gap-gutter-md px-gutter-xs">
+                    <h3 className="font-title text-title-lg text-on-surface">{s.name}</h3><span className={M + " text-primary"}>{s.loc}</span>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="editorial" className="py-section md:py-section-lg bg-ivory-linen border-y border-outline-variant overflow-hidden">
+          <div className={W}>
+            <Reveal className="flex flex-col gap-gutter-sm max-w-xl mb-section-sm">
+              <span className={L + " text-primary"}>02 · Editorial Compositions</span>
+              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">Tactile Frames &amp; Film Studies</h2>
+            </Reveal>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-section-sm items-center">
+              <Reveal className="lg:col-span-6 relative pb-section-sm pr-gutter-lg">
+                <div className="bg-surface-container-lowest border border-outline-variant p-gutter-md rounded-xs shadow-sm">
+                  <div className="overflow-hidden aspect-[3/4] bg-surface-container-low"><img loading="lazy" src={h.ed.matted} alt="Morning wedding procession in a sunlit Palakkad agraharam veranda" className="w-full h-full object-cover" /></div>
+                  <div className="pt-gutter-md flex items-center gap-gutter-md"><span className={M + " text-on-surface-variant"}>NO. 14 · PALAKKAD</span><span className={L + " text-primary"}>35mm Print</span></div>
+                </div>
+                <div className="w-56 sm:w-64 bg-surface-container-lowest border border-kasavu-pale p-gutter-sm pb-gutter-lg rounded-xs shadow-md absolute right-0 bottom-0 rotate-2">
+                  <div className="overflow-hidden aspect-square bg-surface-container-low mb-gutter-sm"><img loading="lazy" src={h.ed.polaroid} alt="Close-up polaroid frame of jasmine garlands and brass lamp" className="w-full h-full object-cover" /></div>
+                  <p className="font-display italic text-body-md text-on-surface text-center">Jasmine &amp; brass glow, Thrissur</p>
+                </div>
+              </Reveal>
+              <div className="lg:col-span-6 flex flex-col gap-gutter-xl">
+                <Reveal className="bg-surface-container-lowest border border-kasavu-pale p-gutter-md rounded-xs">
+                  <div className="flex items-center justify-between pb-gutter-sm"><span className={M + " text-on-surface-variant"}>KODAK PORTRA 400 · 24FPS</span><span className={M + " text-primary"}>EXP. 036</span></div>
+                  <div className="overflow-hidden aspect-[16/9] bg-surface-container-low"><img loading="lazy" src={h.ed.film} alt="Widescreen 35mm film still of a sunlit Kerala courtyard wedding" className="w-full h-full object-cover" /></div>
+                </Reveal>
+                <Reveal className="grid grid-cols-1 sm:grid-cols-12 gap-gutter-lg items-center">
+                  <div className="sm:col-span-5 bg-surface-container-lowest border border-outline-variant p-gutter-sm rounded-xs -rotate-1">
+                    <div className="overflow-hidden aspect-[3/4] bg-surface-container-low"><img loading="lazy" src={h.ed.curate} alt="Photographers curating archival wedding prints in warm window light" className="w-full h-full object-cover" /></div>
+                  </div>
+                  <div className="sm:col-span-7 flex flex-col gap-gutter-md pl-gutter-sm">
+                    <span className="h-px w-10 bg-kasavu-gold inline-block" />
+                    <blockquote className="font-display italic text-headline-md text-on-surface text-pretty">“We photograph the quiet breaths between the vows—the folds of handloom silk, the warmth of a glance.”</blockquote>
+                    <span className={L + " text-on-surface-variant"}>N17 Archival Monograph</span>
+                  </div>
+                </Reveal>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="pause" className="py-section-sm md:py-section bg-surface">
+          <Reveal className="max-w-6xl mx-auto px-gutter-lg md:px-page-margin grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline-variant items-center">
+            <div className="py-gutter-xl md:py-gutter-md md:pr-gutter-xl flex items-center text-center justify-center">
+              <blockquote className="font-display text-title-lg text-on-surface tracking-wide leading-relaxed text-balance">“Somewhere between the chaos and the quiet, we found each other.”</blockquote>
+            </div>
+            <div className="py-gutter-xl md:py-gutter-md md:px-gutter-xl flex items-center justify-center"><Leaf /></div>
+            <div className="py-gutter-xl md:py-gutter-md md:pl-gutter-xl flex flex-col items-center text-center justify-center gap-gutter-sm">
+              <span className={L + " text-primary"}>Memory Keepers</span>
+              <p className="font-display italic text-title-lg text-on-surface-variant text-pretty max-w-xs">Honest frames crafted to hold the warmth of your vows forever.</p>
+              <span className="h-px w-6 bg-kasavu-gold inline-block mt-gutter-xs" />
+            </div>
+          </Reveal>
+        </section>
+
+        <section id="motion" className="py-section md:py-section-lg bg-surface-container-low border-t border-outline-variant">
+          <div className={W}>
+            <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-section-sm">
+              <div className="flex flex-col gap-gutter-sm"><span className={L + " text-primary"}>03 · Motion Stories</span><h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">Short Wedding Reels</h2></div>
+              <a href="https://www.instagram.com/n17weddingstories/" target="_blank" rel="noopener noreferrer" className={"inline-flex items-center gap-gutter-sm " + L + " text-on-surface-variant hover:text-primary transition-colors duration-state-change"}>
+                <span className="material-symbols-outlined text-title-md text-primary">photo_camera</span><span>Instagram · @n17weddingstories</span>
               </a>
             </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <footer id="enquiry" className="foot">
-        <Reveal>
-          <blockquote>“{c.footerQuote}”</blockquote>
-          <div className="contact"><a href={"mailto:" + c.email}>{c.email}</a><a href={"tel:" + c.phone.replace(/\s/g, "")}>{c.phone}</a></div>
-        </Reveal>
-        <div className="bar">
-          <span>© {new Date().getFullYear()} N17 Wedding Stories</span>
-          <div className="soc">
-            <span>{c.findUs}</span>
-            {c.social.map((s) => (
-              <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}>
-                <svg viewBox="0 0 24 24">{icons[s.name]}</svg>
-              </a>
-            ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-xl">
+              {h.reels.map((r, k) => (
+                <Reveal key={r.title} delay={k * 100}>
+                  <a href={r.link} target="_blank" rel="noopener noreferrer" aria-label={"Watch " + r.title + " on Instagram"} className="group flex flex-col gap-gutter-md">
+                    <div className="relative overflow-hidden rounded-xs aspect-[9/16] bg-surface-container border border-outline-variant group-hover:border-kasavu-gold transition-colors duration-state-change">
+                      {r.clip ? <video src={r.clip} poster={r.src} autoPlay muted loop playsInline className="w-full h-full object-cover" />
+                        : <img loading="lazy" src={r.src} alt={r.title + " wedding reel preview"} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-image-zoom ease-image-zoom" />}
+                      <div className="absolute top-gutter-md right-gutter-md w-9 h-9 rounded-full bg-surface/90 border border-kasavu-pale flex items-center justify-center text-primary"><span className="material-symbols-outlined text-title-md">play_arrow</span></div>
+                      <div className="absolute bottom-gutter-md left-gutter-md bg-surface/90 px-gutter-sm py-gutter-xs rounded-xs"><span className={M + " text-on-surface"}>{r.t}</span></div>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-gutter-sm"><h3 className="font-title text-title-md text-on-surface">{r.title}</h3><span className={L + " text-primary"}>Reel</span></div>
+                  </a>
+                </Reveal>
+              ))}
+            </div>
           </div>
+        </section>
+      </main>
+
+      <footer id="enquiry" className="bg-ivory-linen border-t border-outline-variant pt-section pb-gutter-xl">
+        <div className={W + " grid grid-cols-1 lg:grid-cols-2 gap-section-sm"}>
+          <Reveal className="flex flex-col gap-gutter-lg">
+            <span className={L + " text-primary"}>2026 &amp; 2027 Commissions</span>
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">Begin a Conversation</h2>
+            <p className="font-body text-body-lg text-on-surface-variant max-w-lg">Tell us about your celebration, the rituals that matter most to your families, and the light you envision. We respond personally to every enquiry within forty-eight hours.</p>
+            <div className="flex items-center gap-gutter-lg text-on-surface py-gutter-md">
+              {c.social.map((s, k) => (
+                <span key={s.name} className="flex items-center gap-gutter-lg">
+                  {k > 0 && <span className="w-px h-8 bg-outline-variant" />}
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} className="hover:text-primary transition-colors duration-state-change"><svg viewBox="0 0 24 24" className="w-8 h-8 fill-none stroke-current" strokeWidth="1.6">{icons[s.name]}</svg></a>
+                </span>
+              ))}
+            </div>
+            <div className="border-t border-outline-variant pt-gutter-lg flex flex-col gap-gutter-md">
+              <div><span className={L + " text-on-surface block"}>Atelier</span><p className="font-body text-body-lg text-on-surface-variant">{h.address}</p></div>
+              <div><span className={L + " text-on-surface block"}>Direct Correspondence</span>
+                <p className="font-body text-body-lg text-on-surface-variant"><a href={"mailto:" + c.email} className="hover:text-primary">{c.email}</a> · <a href={"tel:" + c.phone.replace(/\s/g, "")} className="hover:text-primary">{c.phone}</a></p></div>
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="border border-kasavu-gold bg-surface p-gutter-lg md:p-gutter-xl grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+              <Field label="Couple Names" ph="e.g. Meera & Karthik" />
+              <Field label="Email Address" ph="you@example.com" icon="mail" type="email" />
+              <Field label="Celebration Dates" ph="e.g. December 24–26, 2026" icon="calendar_month" />
+              <Field label="Location / Venue" ph="e.g. Kumarakom or Fort Kochi" icon="location_on" />
+              <Field label="Your Story & Vision" ph="Share a little about how you met and what you are planning..." area />
+              <div className="sm:col-span-2 flex items-center gap-gutter-lg flex-wrap">
+                <button type="submit" className={"inline-flex items-center gap-gutter-md bg-primary text-white px-gutter-xl py-gutter-md hover:bg-primary-container transition-colors duration-state-change " + L}>Send Inquiry<span className="material-symbols-outlined text-title-md">arrow_right_alt</span></button>
+                {sent && <span className="font-display italic text-body-lg text-primary">Thank you. We will reply within forty-eight hours.</span>}
+              </div>
+            </form>
+          </Reveal>
+        </div>
+        <Reveal className={W + " mt-section flex flex-col items-center text-center gap-gutter-lg border-t border-outline-variant pt-section-sm"}>
+          <Leaf />
+          <blockquote className="font-display italic text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">“Tell us where the light will find you.”</blockquote>
+          <span className="h-px w-8 bg-kasavu-gold inline-block" />
+          <p className={L + " text-on-surface-variant"}>Now booking 2026 &amp; 2027 weddings</p>
+        </Reveal>
+        <div className={W + " mt-section-sm border-t border-outline-variant pt-gutter-xl flex flex-col sm:flex-row items-center sm:items-baseline gap-gutter-sm sm:gap-gutter-md"}>
+          <span className="font-display text-title-lg text-on-surface">N17 Wedding Stories</span>
+          <span className="font-body text-body-md text-on-surface-variant">© {new Date().getFullYear()} N17 Wedding Stories</span>
         </div>
       </footer>
-    </>
+    </div>
   );
 }
