@@ -3,6 +3,7 @@ import Seo from "../components/Seo";
 import Nav from "../components/Nav";
 import Reveal from "../components/Reveal";
 import { content as c, site } from "../lib/content";
+import { sb, getPublished } from "../lib/supabase";
 
 const L = "font-label text-label-sm uppercase tracking-widest";
 const W = "max-w-7xl mx-auto px-gutter-lg md:px-page-margin";
@@ -21,13 +22,13 @@ const Leaf = () => (
     <circle cx="32" cy="11" r="1.5" stroke="currentColor" strokeWidth="1" />
   </svg>
 );
-const Field = ({ label, ph, icon, type = "text", area, wide, list }) => (
+const Field = ({ label, ph, icon, type = "text", area, wide, list, name }) => (
   <label className={"flex flex-col gap-gutter-sm" + (area || wide ? " nv:col-span-2" : "")}>
     <span className={L + " text-on-surface"}>{label}</span>
     <span className="flex items-start gap-3 nv:gap-gutter-md border border-outline-variant bg-surface-container-lowest px-3 nv:px-gutter-md focus-within:border-kasavu-gold transition-colors duration-state-change">
       {icon && <span className="material-symbols-outlined text-title-md text-primary py-3 nv:py-gutter-md">{icon}</span>}
-      {area ? <textarea rows={5} placeholder={ph} className="w-full bg-transparent py-3 nv:py-gutter-md font-body text-base nv:text-body-md outline-none resize-y" />
-        : <input type={type} list={list} placeholder={ph} className="w-full bg-transparent py-3 nv:py-gutter-md font-body text-base nv:text-body-md outline-none" />}
+      {area ? <textarea name={name} rows={5} placeholder={ph} className="w-full bg-transparent py-3 nv:py-gutter-md font-body text-base nv:text-body-md outline-none resize-y" />
+        : <input name={name} type={type} list={list} placeholder={ph} className="w-full bg-transparent py-3 nv:py-gutter-md font-body text-base nv:text-body-md outline-none" />}
     </span>
   </label>
 );
@@ -35,6 +36,20 @@ const Field = ({ label, ph, icon, type = "text", area, wide, list }) => (
 export default function Home() {
   const [i, setI] = useState(0);
   const [sent, setSent] = useState(false);
+  const [err, setErr] = useState("");
+  const submit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    if (f.get("website")) { setSent(true); return; }
+    if (Date.now() - Number(localStorage.getItem("n17-last") || 0) < 60000) { setErr("Please wait a minute before sending another enquiry."); return; }
+    if (sb) {
+      const row = { occasion: f.get("occasion"), names: f.get("names"), email: f.get("email"), dates: f.get("dates"), venue: f.get("venue"), story: f.get("story") };
+      const { error } = await sb.from("enquiries").insert(row);
+      if (error) { setErr("Sorry, something went wrong. Please try WhatsApp or email."); return; }
+    }
+    localStorage.setItem("n17-last", String(Date.now()));
+    setErr(""); setSent(true); e.target.reset();
+  };
   const h = c.home;
   useEffect(() => {
     const t = setInterval(() => setI((n) => (n + 1) % c.hero.photos.length), 6000);
@@ -42,7 +57,7 @@ export default function Home() {
   }, []);
   return (
     <div className="bg-surface text-on-surface font-body antialiased selection:bg-kasavu-mist selection:text-on-surface">
-      <Seo title="N17 Wedding Stories | Cinematic Wedding Photography" description="N17 Wedding Stories captures weddings through cinematic photography and heartfelt storytelling, preserving genuine emotions and timeless memories." path="/"
+      <Seo title={c.seo.title} description={c.seo.description} path="/"
         ld={{ "@context": "https://schema.org", "@type": "Photographer", name: "N17 Wedding Stories", url: site.url, email: c.email, telephone: c.phone, sameAs: c.social.filter((x) => x.name !== "WhatsApp").map((x) => x.href) }} />
       <Nav />
       <main>
@@ -51,7 +66,7 @@ export default function Home() {
           {c.hero.photos.map((s, k) => (
             <picture key={k}>
               {c.hero.mobile[k] && <source media="(max-width:800px)" srcSet={c.hero.mobile[k]} />}
-              <img src={s} alt="Kerala bride and groom in traditional wedding attire" className={"slide" + (k === i ? " on" : "")} style={{ "--pd": c.hero.focus[k][0], "--pm": c.hero.focus[k][1] }} />
+              <img src={s} alt="Kerala bride and groom in traditional wedding attire" className={"slide" + (k === i ? " on" : "")} style={{ "--pd": (c.hero.focus[k] || [])[0] || "50% 50%", "--pm": (c.hero.focus[k] || [])[1] || "50% 50%" }} />
             </picture>
           ))}
           <div className="absolute inset-x-0 bottom-0 h-80 pointer-events-none" style={{ background: `linear-gradient(to top, rgba(255,248,243,1) 0%, rgba(255,248,243,${c.hero.fog}) 12%, rgba(255,248,243,${(c.hero.fog * 0.35).toFixed(2)}) 45%, rgba(255,248,243,0) 100%)` }} />
@@ -190,17 +205,19 @@ export default function Home() {
             </div>
           </Reveal>
           <Reveal delay={120}>
-            <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="border border-kasavu-gold bg-surface p-5 nv:p-gutter-xl grid grid-cols-1 nv:grid-cols-2 gap-4 nv:gap-gutter-lg">
-              <Field wide label="Occasion of the Shoot" ph="Wedding, baby shower, save the date... or type your own" icon="celebration" list="occasions" />
+            <form onSubmit={submit} className="border border-kasavu-gold bg-surface p-5 nv:p-gutter-xl grid grid-cols-1 nv:grid-cols-2 gap-4 nv:gap-gutter-lg">
+              <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
+              <Field name="occasion" wide label="Occasion of the Shoot" ph="Wedding, baby shower, save the date... or type your own" icon="celebration" list="occasions" />
               <datalist id="occasions"><option value="Wedding" /><option value="Engagement" /><option value="Save the Date" /><option value="Pre-Wedding Shoot" /><option value="Baby Shower" /><option value="Maternity Shoot" /><option value="Birthday" /><option value="Family Portraits" /></datalist>
-              <Field label="Couple Names" ph="e.g. Meera & Karthik" />
-              <Field label="Email Address" ph="you@example.com" icon="mail" type="email" />
-              <Field label="Celebration Dates" ph="e.g. December 24–26, 2026" icon="calendar_month" />
-              <Field label="Location / Venue" ph="e.g. Kumarakom or Fort Kochi" icon="location_on" />
-              <Field label="Your Story & Vision" ph="Share a little about how you met and what you are planning..." area />
+              <Field name="names" label="Couple Names" ph="e.g. Meera & Karthik" />
+              <Field name="email" label="Email Address" ph="you@example.com" icon="mail" type="email" />
+              <Field name="dates" label="Celebration Dates" ph="e.g. December 24–26, 2026" icon="calendar_month" />
+              <Field name="venue" label="Location / Venue" ph="e.g. Kumarakom or Fort Kochi" icon="location_on" />
+              <Field name="story" label="Your Story & Vision" ph="Share a little about how you met and what you are planning..." area />
               <div className="nv:col-span-2 flex items-center gap-gutter-lg flex-wrap">
                 <button type="submit" className={"inline-flex items-center gap-gutter-md bg-primary text-white px-6 py-3 nv:px-gutter-xl nv:py-gutter-md hover:bg-primary-container transition-colors duration-state-change " + L}>Send Inquiry<span className="material-symbols-outlined text-title-md">arrow_right_alt</span></button>
                 {sent && <span className="font-display italic text-body-lg text-primary">Thank you. We will reply within forty-eight hours.</span>}
+                {err && <span className="font-body text-body-md text-primary">{err}</span>}
               </div>
             </form>
           </Reveal>
@@ -218,4 +235,8 @@ export default function Home() {
       </footer>
     </div>
   );
+}
+
+export async function getStaticProps() {
+  return { props: { published: await getPublished() }, revalidate: 30 };
 }

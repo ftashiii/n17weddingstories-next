@@ -31,3 +31,8 @@ export default function Stories() {
     </>
   );
 }
+
+import { getPublished } from "../lib/supabase";
+export async function getStaticProps() {
+  return { props: { published: await getPublished() }, revalidate: 30 };
+}
