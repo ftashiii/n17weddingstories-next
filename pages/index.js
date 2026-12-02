@@ -47,18 +47,20 @@ export default function Home() {
       <Nav />
       <main>
         <section id="hero" className="relative hero-full flex items-end overflow-hidden bg-surface">
+          <div className="absolute inset-0 overflow-hidden">
           {c.hero.photos.map((s, k) => (
             <picture key={k}>
               {c.hero.mobile[k] && <source media="(max-width:800px)" srcSet={c.hero.mobile[k]} />}
               <img src={s} alt="Kerala bride and groom in traditional wedding attire" className={"slide" + (k === i ? " on" : "")} style={{ "--pd": c.hero.focus[k][0], "--pm": c.hero.focus[k][1] }} />
             </picture>
           ))}
-          <div className="absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-surface via-surface/85 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-surface/90 via-surface/35 to-transparent pointer-events-none" />
+          </div>
           <div className="relative z-10 w-full pb-8 nv:pb-gutter-xl pt-32 nv:pt-section-lg max-w-7xl mx-auto px-6 nv:px-page-margin">
             <div className="flex flex-col nv:flex-row nv:items-end justify-between gap-6 nv:gap-gutter-xl border-b border-kasavu-pale pb-6 nv:pb-gutter-xl animate-hero-in">
               <div className="flex flex-col gap-gutter-sm max-w-2xl">
-                <div className="flex items-center gap-gutter-md"><span className="h-px w-8 bg-kasavu-gold inline-block" /><span className={M + " uppercase tracking-widest text-primary"}>FRAME 01 · KOCHI &amp; BEYOND</span></div>
-                <h1 className="font-display text-display-lg-mobile nv:text-display-lg text-on-surface text-balance">{c.hero.title}</h1>
+                <div className="flex items-center gap-gutter-md"><span className="h-px w-8 bg-kasavu-gold inline-block" /><span className={M + " uppercase tracking-widest text-primary [text-shadow:0_0_16px_rgba(255,248,243,0.9)]"}>FRAME 01 · KOCHI &amp; BEYOND</span></div>
+                <h1 className="font-display text-display-lg-mobile nv:text-display-lg text-on-surface text-balance [text-shadow:0_0_24px_rgba(255,248,243,0.9)]">{c.hero.title}</h1>
               </div>
               <a href="#stories" className={"inline-flex items-center gap-gutter-sm " + L + " text-primary border-b border-kasavu-gold pb-gutter-xs hover:text-primary-container transition-colors duration-state-change shrink-0 self-start nv:self-auto"}>
                 <span>{c.hero.cta}</span><span className="material-symbols-outlined text-title-md">arrow_downward</span>
@@ -157,8 +159,6 @@ export default function Home() {
                     <div className="relative overflow-hidden rounded-xs aspect-[9/16] bg-surface-container border border-outline-variant group-hover:border-kasavu-gold transition-colors duration-state-change">
                       {r.clip ? <video src={r.clip} poster={r.src} autoPlay muted loop playsInline className="w-full h-full object-cover" />
                         : <img loading="lazy" src={r.src} alt={r.title + " wedding reel preview"} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-image-zoom ease-image-zoom" />}
-                      <div className="absolute top-gutter-sm right-gutter-sm md:top-gutter-md md:right-gutter-md w-[clamp(18px,3.5vw,36px)] h-[clamp(18px,3.5vw,36px)] rounded-full bg-surface/90 border border-kasavu-pale flex items-center justify-center text-primary"><span className="material-symbols-outlined text-body-md md:text-title-md">play_arrow</span></div>
-                      <div className="absolute bottom-gutter-sm left-gutter-sm md:bottom-gutter-md md:left-gutter-md bg-surface/90 px-gutter-xs md:px-gutter-sm py-gutter-xs rounded-xs"><span className={M + " text-on-surface"}>{r.t}</span></div>
                     </div>
                     <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-gutter-xs"><h3 className="font-title text-body-md md:text-title-md text-on-surface">{r.title}</h3><span className={"hidden nv:inline " + L + " text-primary"}>Reel</span></div>
                   </a>
