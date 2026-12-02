@@ -54,13 +54,13 @@ export default function Home() {
               <img src={s} alt="Kerala bride and groom in traditional wedding attire" className={"slide" + (k === i ? " on" : "")} style={{ "--pd": c.hero.focus[k][0], "--pm": c.hero.focus[k][1] }} />
             </picture>
           ))}
-          <div className="absolute inset-x-0 bottom-0 h-80 bg-gradient-to-t from-surface/90 via-surface/35 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-80 pointer-events-none" style={{ background: `linear-gradient(to top, rgba(255,248,243,1) 0%, rgba(255,248,243,${c.hero.fog}) 12%, rgba(255,248,243,${(c.hero.fog * 0.35).toFixed(2)}) 45%, rgba(255,248,243,0) 100%)` }} />
           </div>
           <div className="relative z-10 w-full pb-8 nv:pb-gutter-xl pt-32 nv:pt-section-lg max-w-7xl mx-auto px-6 nv:px-page-margin">
             <div className="flex flex-col nv:flex-row nv:items-end justify-between gap-6 nv:gap-gutter-xl border-b border-kasavu-pale pb-6 nv:pb-gutter-xl animate-hero-in">
               <div className="flex flex-col gap-gutter-sm max-w-2xl">
                 <div className="flex items-center gap-gutter-md"><span className="h-px w-8 bg-kasavu-gold inline-block" /><span className={M + " uppercase tracking-widest text-primary [text-shadow:0_0_16px_rgba(255,248,243,0.9)]"}>FRAME 01 · KOCHI &amp; BEYOND</span></div>
-                <h1 className="font-display text-display-lg-mobile nv:text-display-lg text-on-surface text-balance [text-shadow:0_0_24px_rgba(255,248,243,0.9)]">{c.hero.title}</h1>
+                <h1 className="font-display text-display-lg-mobile nv:text-display-lg text-on-surface text-balance [text-shadow:0_0_28px_rgba(255,248,243,1),0_0_8px_rgba(255,248,243,0.7)]">{c.hero.title}</h1>
               </div>
               <a href="#stories" className={"inline-flex items-center gap-gutter-sm " + L + " text-primary border-b border-kasavu-gold pb-gutter-xs hover:text-primary-container transition-colors duration-state-change shrink-0 self-start nv:self-auto"}>
                 <span>{c.hero.cta}</span><span className="material-symbols-outlined text-title-md">arrow_downward</span>
