@@ -11,7 +11,9 @@ const FIELDS = {
 };
 const ALL = Object.values(FIELDS).flat().map((f) => f[0]).concat(["hero.photos", "hero.focus", "home.reels"]);
 const OK = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"];
-const btn = "px-4 py-2 text-xs uppercase tracking-widest border border-outline-variant bg-surface-container-lowest hover:border-kasavu-gold transition-colors";
+const base = "px-4 py-2 text-xs uppercase tracking-widest border transition-colors";
+const btn = base + " border-outline-variant bg-surface-container-lowest hover:border-kasavu-gold";
+const btnP = base + " border-primary bg-primary text-white hover:bg-primary-container";
 const inp = "w-full border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm outline-none focus:border-kasavu-gold";
 const card = "bg-surface-container-lowest border border-outline-variant p-4 mb-4";
 const swap = (n, i, j) => { [n.hero.photos[i], n.hero.photos[j]] = [n.hero.photos[j], n.hero.photos[i]]; [n.hero.focus[i], n.hero.focus[j]] = [n.hero.focus[j], n.hero.focus[i]]; };
@@ -35,7 +37,7 @@ export default function Admin() {
   useEffect(() => {
     if (!user) { setD(null); return; }
     sb.from("site_draft").select("data").eq("id", "main").single().then(({ data, error }) => {
-      if (error) { setMsg("This account is not an owner of the site."); return; }
+      if (error) { setMsg("Could not load the site data (" + (error.message || error.code) + "). Either this account is not an owner, or the database permissions are missing."); return; }
       setD(prep(merge(structuredClone(content), (data && data.data) || {})));
     });
   }, [user]);
@@ -93,7 +95,7 @@ export default function Admin() {
         <h1 className="font-display text-2xl">N17 Admin</h1>
         <input className={inp} type="email" placeholder="Email" value={cred.email} onChange={(e) => setCred({ ...cred, email: e.target.value })} />
         <input className={inp} type="password" placeholder="Password" value={cred.password} onChange={(e) => setCred({ ...cred, password: e.target.value })} />
-        <button className={btn + " bg-primary text-white"} type="submit">Sign in</button>
+        <button className={btnP} type="submit">Sign in</button>
         {(msg || !sb) && <p className="text-sm text-primary">{sb ? msg : "The database connection is not set up."}</p>}
       </form>
     </div>
@@ -104,7 +106,8 @@ export default function Admin() {
     <div className="min-h-screen flex flex-col nv:flex-row bg-surface-container-low font-body text-on-surface">
       {head}
       <aside className="nv:w-52 shrink-0 bg-on-surface text-ivory-linen p-4 nv:p-6 flex flex-row nv:flex-col flex-wrap gap-1">
-        <div className="font-display text-xl nv:mb-6 w-full">N17 Studio</div>
+        <div className="font-display text-xl w-full">N17 Studio</div>
+        <div className="text-xs opacity-70 w-full break-all nv:mb-6">{user.email}</div>
         {TABS.map((t) => <button key={t} onClick={() => setTab(t)} className={"text-left px-3 py-2 text-sm " + (tab === t ? "bg-kasavu-gold text-on-surface" : "hover:bg-white/10")}>{t}</button>)}
         <button onClick={() => sb.auth.signOut()} className="text-left px-3 py-2 text-sm hover:bg-white/10 nv:mt-auto">Sign out</button>
       </aside>
@@ -113,10 +116,10 @@ export default function Admin() {
           <h1 className="font-display text-3xl mr-auto">{tab}</h1>
           <button className={btn} onClick={saveDraft}>Save draft</button>
           <button className={btn} onClick={preview}>Preview</button>
-          <button className={btn + " bg-primary text-white"} onClick={publish}>Publish</button>
+          <button className={btnP} onClick={publish}>Publish</button>
         </div>
         {msg && <p className="mb-4 text-sm text-primary">{msg}</p>}
-        {!d ? <p>Loading...</p> : (
+        {!d ? (msg.startsWith("Could not load") ? null : <p>Loading...</p>) : (
           <>
             {(FIELDS[tab] || []).map(([p, label, kind]) => (
               <label key={p} className="block mb-5">
