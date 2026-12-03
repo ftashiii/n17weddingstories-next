@@ -3,13 +3,13 @@ import Head from "next/head";
 import { sb, merge, getPath, setPath } from "../lib/supabase";
 import { content } from "../lib/content";
 
-const TABS = ["Hero", "Photos", "Reels", "Contact", "SEO", "Enquiries", "History"];
+const TABS = ["Hero", "Photos", "Reels", "Video", "Contact", "SEO", "Enquiries", "History"];
 const FIELDS = {
   Hero: [["hero.title", "Hero title"], ["hero.cta", "Hero button text"], ["hero.fog", "Fog over the hero bottom, 0 (none) to 1 (strong)", "number"]],
   Contact: [["email", "Email"], ["phone", "Phone"], ["home.address", "Address"], ["social.0.href", "WhatsApp link (https://wa.me/91...)"], ["social.1.href", "Instagram link"], ["social.2.href", "Facebook link"]],
   SEO: [["seo.title", "Home page title"], ["seo.description", "Home page description", "area"]],
 };
-const ALL = Object.values(FIELDS).flat().map((f) => f[0]).concat(["hero.photos", "hero.focus", "home.reels"]);
+const ALL = Object.values(FIELDS).flat().map((f) => f[0]).concat(["hero.photos", "hero.focus", "home.reels", "home.video"]);
 const OK = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"];
 const base = "px-4 py-2 text-xs uppercase tracking-widest border transition-colors";
 const btn = base + " border-outline-variant bg-surface-container-lowest hover:border-kasavu-gold";
@@ -173,6 +173,20 @@ export default function Admin() {
                   </div>
                 ))}
                 <button className={btn} onClick={() => edit((n) => { n.home.reels.push({ title: "New reel", t: "", clip: "", link: "", src: "" }); })}>Add reel</button>
+              </div>
+            )}
+
+            {tab === "Video" && (
+              <div>
+                <p className="text-sm mb-4">Upload a short clip of 8 to 10 seconds. It plays muted in a loop with no play button or time. Only the first 10 seconds play, even if the file is longer.</p>
+                <div className={card}>
+                  {d.home.video.src ? <video src={d.home.video.src} autoPlay muted loop playsInline className="w-full max-w-md mb-3" /> : <p className="text-sm mb-3">No video yet. The site shows a slowly moving photo instead.</p>}
+                  <div className="flex flex-wrap gap-2">
+                    <File label={d.home.video.src ? "Replace video" : "Upload video"} accept="video/mp4,video/webm" onFile={(u) => edit((n) => { n.home.video.src = u; })} />
+                    <File label="Cover photo" accept="image/*" onFile={(u) => edit((n) => { n.home.video.poster = u; })} />
+                    {d.home.video.src && <button className={btn} onClick={() => edit((n) => { n.home.video.src = ""; })}>Remove video</button>}
+                  </div>
+                </div>
               </div>
             )}
 

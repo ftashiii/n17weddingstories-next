@@ -145,6 +145,24 @@ export default function Home() {
           </div>
         </section>
 
+        <section id="film" className="py-section md:py-section-lg bg-surface">
+          <Reveal className={W}>
+            <div className="bg-surface-container-lowest border border-kasavu-pale p-gutter-md rounded-xs max-w-5xl mx-auto">
+              <div className="overflow-hidden aspect-[16/9] bg-surface-container-low pointer-events-none">
+                {h.video.src ? (
+                  <video
+                    ref={(el) => { if (el) { el.muted = true; const p = el.play(); if (p) p.catch(() => {}); } }}
+                    src={h.video.src} poster={h.video.poster || undefined} autoPlay muted loop playsInline preload="auto" disablePictureInPicture controlsList="nodownload noplaybackrate" className="w-full h-full object-cover"
+                    onTimeUpdate={(e) => { if (e.currentTarget.currentTime >= h.video.max) e.currentTarget.currentTime = 0; }}
+                  />
+                ) : (
+                  <img loading="lazy" src={h.video.poster || h.ed.film} alt="Wedding film preview" className="w-full h-full object-cover" style={{ animation: "zoom 10s ease-in-out infinite alternate" }} />
+                )}
+              </div>
+            </div>
+          </Reveal>
+        </section>
+
         <section id="pause" className="py-section-sm md:py-section bg-surface">
           <Reveal className="max-w-6xl mx-auto px-gutter-md md:px-page-margin grid grid-cols-3 divide-x divide-outline-variant items-center">
             <div className="py-gutter-md pr-gutter-sm md:pr-gutter-xl flex items-center text-center justify-center">
