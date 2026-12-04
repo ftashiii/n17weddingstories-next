@@ -9,15 +9,15 @@ const FIELDS = {
   Contact: [["email", "Email"], ["phone", "Phone"], ["home.address", "Address"], ["social.0.href", "WhatsApp link (https://wa.me/91...)"], ["social.1.href", "Instagram link"], ["social.2.href", "Facebook link"]],
   SEO: [["seo.title", "Home page title"], ["seo.description", "Home page description", "area"]],
 };
-const ALL = Object.values(FIELDS).flat().map((f) => f[0]).concat(["hero.photos", "hero.focus", "home.reels", "home.video"]);
+const ALL = Object.values(FIELDS).flat().map((f) => f[0]).concat(["hero.photos", "hero.focus", "hero.alts", "home.reels", "home.video"]);
 const OK = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"];
 const base = "px-4 py-2 text-xs uppercase tracking-widest border transition-colors";
 const btn = base + " border-outline-variant bg-surface-container-lowest hover:border-kasavu-gold";
 const btnP = base + " border-primary bg-primary text-white hover:bg-primary-container";
 const inp = "w-full border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm outline-none focus:border-kasavu-gold";
 const card = "bg-surface-container-lowest border border-outline-variant p-4 mb-4";
-const swap = (n, i, j) => { [n.hero.photos[i], n.hero.photos[j]] = [n.hero.photos[j], n.hero.photos[i]]; [n.hero.focus[i], n.hero.focus[j]] = [n.hero.focus[j], n.hero.focus[i]]; };
-const prep = (n) => { while (n.hero.focus.length < n.hero.photos.length) n.hero.focus.push(["50% 50%", "50% 50%"]); return n; };
+const swap = (n, i, j) => { [n.hero.photos[i], n.hero.photos[j]] = [n.hero.photos[j], n.hero.photos[i]]; [n.hero.focus[i], n.hero.focus[j]] = [n.hero.focus[j], n.hero.focus[i]]; [n.hero.alts[i], n.hero.alts[j]] = [n.hero.alts[j], n.hero.alts[i]]; };
+const prep = (n) => { n.hero.alts = n.hero.alts || []; while (n.hero.alts.length < n.hero.photos.length) n.hero.alts.push(""); while (n.hero.focus.length < n.hero.photos.length) n.hero.focus.push(["50% 50%", "50% 50%"]); return n; };
 
 export default function Admin() {
   const [user, setUser] = useState(null);
@@ -139,16 +139,17 @@ export default function Admin() {
                     <div className="flex-1 grid grid-cols-2 gap-2 min-w-[200px]">
                       <label className="text-xs">Desktop position<input className={inp} value={d.hero.focus[i][0]} onChange={(e) => edit((n) => { n.hero.focus[i][0] = e.target.value; })} /></label>
                       <label className="text-xs">Phone position<input className={inp} value={d.hero.focus[i][1]} onChange={(e) => edit((n) => { n.hero.focus[i][1] = e.target.value; })} /></label>
+                      <label className="text-xs col-span-2">Photo description (for Google and screen readers)<input className={inp} value={d.hero.alts[i] || ""} onChange={(e) => edit((n) => { n.hero.alts[i] = e.target.value; })} /></label>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <button className={btn} onClick={() => i > 0 && edit((n) => swap(n, i, i - 1))}>Up</button>
                       <button className={btn} onClick={() => i < d.hero.photos.length - 1 && edit((n) => swap(n, i, i + 1))}>Down</button>
                       <File label="Replace" accept="image/*" onFile={(u) => edit((n) => { n.hero.photos[i] = u; })} />
-                      <button className={btn} onClick={() => d.hero.photos.length > 1 && confirm("Remove this photo?") && edit((n) => { n.hero.photos.splice(i, 1); n.hero.focus.splice(i, 1); })}>Delete</button>
+                      <button className={btn} onClick={() => d.hero.photos.length > 1 && confirm("Remove this photo?") && edit((n) => { n.hero.photos.splice(i, 1); n.hero.focus.splice(i, 1); n.hero.alts.splice(i, 1); })}>Delete</button>
                     </div>
                   </div>
                 ))}
-                <File label="Add photo" accept="image/*" onFile={(u) => edit((n) => { n.hero.photos.push(u); n.hero.focus.push(["50% 50%", "50% 50%"]); })} />
+                <File label="Add photo" accept="image/*" onFile={(u) => edit((n) => { n.hero.photos.push(u); n.hero.focus.push(["50% 50%", "50% 50%"]); n.hero.alts.push(""); })} />
               </div>
             )}
 

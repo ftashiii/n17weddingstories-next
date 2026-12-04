@@ -66,7 +66,7 @@ export default function Home() {
           {c.hero.photos.map((s, k) => (
             <picture key={k}>
               {c.hero.mobile[k] && <source media="(max-width:800px)" srcSet={c.hero.mobile[k]} />}
-              <img src={s} alt="Kerala bride and groom in traditional wedding attire" className={"slide" + (k === i ? " on" : "")} style={{ "--pd": (c.hero.focus[k] || [])[0] || "50% 50%", "--pm": (c.hero.focus[k] || [])[1] || "50% 50%" }} />
+              <img src={s} alt={(c.hero.alts && c.hero.alts[k]) || "Kerala bride and groom in traditional wedding attire"} className={"slide" + (k === i ? " on" : "")} style={{ "--pd": (c.hero.focus[k] || [])[0] || "50% 50%", "--pm": (c.hero.focus[k] || [])[1] || "50% 50%" }} />
             </picture>
           ))}
           <div className="absolute inset-x-0 bottom-0 h-80 pointer-events-none" style={{ background: `linear-gradient(to top, rgba(255,248,243,1) 0%, rgba(255,248,243,${c.hero.fog}) 12%, rgba(255,248,243,${(c.hero.fog * 0.35).toFixed(2)}) 45%, rgba(255,248,243,0) 100%)` }} />
