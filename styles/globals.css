@@ -118,3 +118,6 @@ body{overflow-x:hidden}
 .ed-t:hover{outline-color:#C0A971}
 .ed-sel,.ed-t:focus{outline:2px solid #C0A971!important}
 .ed-t:empty::before{content:"(empty)";opacity:.4}
+
+:root{--u:calc(min(100vw, 1280px) / 1280)}
+.ed-move{outline:2px dashed #C0A971!important;background:rgba(192,169,113,.14)}

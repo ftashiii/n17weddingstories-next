@@ -18,7 +18,7 @@ export default function App({ Component, pageProps }) {
   apply(pv || pageProps.published);
   useEffect(() => {
     if (!router.query.preview) return;
-    try { setPv(JSON.parse(sessionStorage.getItem("n17-preview"))); } catch (e) {}
+    try { setPv(JSON.parse(localStorage.getItem("n17-preview"))); } catch (e) {}
   }, [router.query.preview]);
   const fams = Array.from(new Set(Object.values((content.ov && content.ov.style) || {}).map((s) => s.font).filter(Boolean)));
   return (

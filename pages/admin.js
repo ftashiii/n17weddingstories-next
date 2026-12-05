@@ -24,6 +24,12 @@ export default function Admin() {
   const [ready, setReady] = useState(false);
   const [d, setD] = useState(null);
   const [tab, setTab] = useState("Hero");
+  const [embed, setEmbed] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("embed")) { setEmbed(true); if (q.get("tab")) setTab(q.get("tab")); }
+    else if (!q.get("classic")) window.location.replace("/editor");
+  }, []);
   const [msg, setMsg] = useState("");
   const [rows, setRows] = useState([]);
   const [cred, setCred] = useState({ email: "", password: "" });
@@ -65,7 +71,7 @@ export default function Admin() {
     const b = await sb.from("site_versions").insert({ data });
     setMsg(a.error || b.error ? "Publish failed: " + (a.error || b.error).message : "Published. The live site updates within about 30 seconds.");
   };
-  const preview = () => { sessionStorage.setItem("n17-preview", JSON.stringify(pick())); window.open("/?preview=1", "_blank"); };
+  const preview = () => { localStorage.setItem("n17-preview", JSON.stringify(pick())); window.open("/?preview=1", "_blank"); };
   const upload = async (file) => {
     if (!file) return null;
     if (!OK.includes(file.type) || file.size > 52428800) { setMsg("Use a JPG, PNG, WebP, MP4 or WebM file under 50 MB."); return null; }
@@ -105,7 +111,7 @@ export default function Admin() {
   return (
     <div className="min-h-screen flex flex-col nv:flex-row bg-surface-container-low font-body text-on-surface">
       {head}
-      <aside className="nv:w-52 shrink-0 bg-on-surface text-ivory-linen p-4 nv:p-6 flex flex-row nv:flex-col flex-wrap gap-1">
+      <aside className={(embed ? "hidden " : "") + "nv:w-52 shrink-0 bg-on-surface text-ivory-linen p-4 nv:p-6 flex flex-row nv:flex-col flex-wrap gap-1"}>
         <div className="font-display text-xl w-full">N17 Studio</div>
         <div className="text-xs opacity-70 w-full break-all nv:mb-6">{user.email}</div>
         {TABS.map((t) => <button key={t} onClick={() => setTab(t)} className={"text-left px-3 py-2 text-sm " + (tab === t ? "bg-kasavu-gold text-on-surface" : "hover:bg-white/10")}>{t}</button>)}
@@ -115,8 +121,8 @@ export default function Admin() {
         <div className="flex flex-wrap items-center gap-3 mb-6">
           <h1 className="font-display text-3xl mr-auto">{tab}</h1>
           <button className={btn} onClick={saveDraft}>Save draft</button>
-          <button className={btn} onClick={preview}>Preview</button>
-          <button className={btnP} onClick={publish}>Publish</button>
+          {!embed && <button className={btn} onClick={preview}>Preview</button>}
+          {!embed && <button className={btnP} onClick={publish}>Publish</button>}
         </div>
         {msg && <p className="mb-4 text-sm text-primary">{msg}</p>}
         {!d ? (msg.startsWith("Could not load") ? null : <p>Loading...</p>) : (

@@ -214,7 +214,7 @@ export default function Home({ editMode = false }) {
               {c.social.map((s, k) => (
                 <span key={s.name} className="flex items-center gap-gutter-lg">
                   {k > 0 && <span className="w-px h-8 bg-outline-variant" />}
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} className="hover:text-primary transition-colors duration-state-change"><svg viewBox="0 0 24 24" className="w-8 h-8 fill-none stroke-current" strokeWidth="1.6">{icons[s.name]}</svg></a>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name} className="grid place-items-center w-12 h-12 rounded-full border border-kasavu-gold shadow-[0_0_18px_rgba(192,169,113,0.45)] hover:bg-kasavu-gold hover:text-on-surface hover:shadow-[0_0_26px_rgba(192,169,113,0.8)] transition-all duration-state-change"><svg viewBox="0 0 24 24" className="w-6 h-6 fill-none stroke-current" strokeWidth="1.6">{icons[s.name]}</svg></a>
                 </span>
               ))}
             </div>
