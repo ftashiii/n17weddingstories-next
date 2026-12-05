@@ -111,3 +111,10 @@ body{overflow-x:hidden}
 .hero{height:100vh;height:100svh}
 .shade{background:linear-gradient(to top,rgba(20,14,6,.82),rgba(20,14,6,.08) 58%)}
 }
+
+.hero-full{min-height:100vh;min-height:100svh}
+
+.ed-t{cursor:text;outline:1px dashed transparent;outline-offset:2px;transition:outline-color .15s}
+.ed-t:hover{outline-color:#C0A971}
+.ed-sel,.ed-t:focus{outline:2px solid #C0A971!important}
+.ed-t:empty::before{content:"(empty)";opacity:.4}

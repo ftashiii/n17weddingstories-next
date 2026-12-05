@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /editor
 Sitemap: https://n17weddingstories-next-75zb.vercel.app/sitemap.xml

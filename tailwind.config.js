@@ -12,7 +12,7 @@ module.exports = {
       },
       borderRadius: { xs: "2px" },
       spacing: { "gutter-xs": f(4, 2), "gutter-sm": f(8, 3), "gutter-md": f(16, 6), "gutter-lg": f(24, 9), "gutter-xl": f(32, 12), "section-sm": f(64, 24), section: f(96, 36), "section-lg": f(128, 48), "page-margin": f(48, 16) },
-      fontFamily: { display: ['"Playfair Display"', "serif"], headline: ['"Playfair Display"', "serif"], title: ['"Playfair Display"', "serif"], body: ["Raleway", "sans-serif"], label: ["Raleway", "sans-serif"], mono: ['"Red Hat Mono"', "monospace"] },
+      fontFamily: { display: ['"Playfair Display"', '"Noto Serif Malayalam"', "serif"], headline: ['"Playfair Display"', '"Noto Serif Malayalam"', "serif"], title: ['"Playfair Display"', '"Noto Serif Malayalam"', "serif"], body: ["Raleway", '"Noto Sans Malayalam"', "sans-serif"], label: ["Raleway", '"Noto Sans Malayalam"', "sans-serif"], mono: ['"Red Hat Mono"', "monospace"] },
       fontSize: {
         "display-lg": [f(64, 30), { lineHeight: "1.125", letterSpacing: "-0.5px", fontWeight: "500" }],
         "display-lg-mobile": ["32px", { lineHeight: "38px", letterSpacing: "-0.25px", fontWeight: "500" }],
